@@ -8,7 +8,7 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["erpnext"]
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
@@ -25,8 +25,9 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/fast_use/css/fast_use.css"
-# app_include_js = "/assets/fast_use/js/fast_use.js"
+# ?v= : bump with __version__ so browsers fetch the new files
+app_include_css = "/assets/fast_use/css/fast_use.css?v=0.2.0"
+app_include_js = "/assets/fast_use/js/report_brand_filter.js?v=0.2.0"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/fast_use/css/fast_use.css"
@@ -43,7 +44,11 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+# Quick entry bar + Pay & Submit: one script for both invoices
+doctype_js = {
+	"Sales Invoice": "public/js/invoice.js",
+	"Purchase Invoice": "public/js/invoice.js",
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -117,13 +122,14 @@ app_license = "mit"
 # -----------
 # Permissions evaluated in scripted ways
 
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
-#
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
+# a user's quick entry settings are that user's only
+permission_query_conditions = {
+	"Fast Entry Preferences": "fast_use.api.quick_entry.prefs_query_conditions",
+}
+
+has_permission = {
+	"Fast Entry Preferences": "fast_use.api.quick_entry.prefs_has_permission",
+}
 
 # DocType Class
 # ---------------
@@ -196,12 +202,13 @@ app_license = "mit"
 
 # Request Events
 # ----------------
-# before_request = ["fast_use.utils.before_request"]
+# Brand filter on ERPNext's Gross Profit report (fast_use/overrides/reports.py)
+before_request = ["fast_use.overrides.reports.apply_patches"]
 # after_request = ["fast_use.utils.after_request"]
 
 # Job Events
 # ----------
-# before_job = ["fast_use.utils.before_job"]
+before_job = ["fast_use.overrides.reports.apply_patches"]
 # after_job = ["fast_use.utils.after_job"]
 
 # User Data Protection

@@ -1,0 +1,88 @@
+"Add a payment line with an amount, or choose Credit",أضف سطر دفع بمبلغ، أو اختر آجل
+Advance with supplier,دفعة مقدمة لدى المورد
+Amount Due,المبلغ المستحق
+Automatic,تلقائي,fast_use
+Change from Supplier,المتبقي من المورد
+Change to Customer,المتبقي للعميل
+Check the payment amounts,راجع مبالغ الدفع
+Click a method to add a payment line,اضغط على طريقة لإضافة سطر دفع
+Confirm & Print,تأكيد وطباعة
+Confirm,تأكيد,fast_use
+Credit (Pay Later),آجل
+Credit on customer's account,رصيد في حساب العميل
+Ctrl+Enter,Ctrl+Enter
+Ctrl+Enter: Confirm,Ctrl+Enter: تأكيد
+Customer,العميل,fast_use
+Due,المستحق,fast_use
+Enter: next field · Ctrl+Enter: add row,Enter: الحقل التالي · Ctrl+Enter: إضافة السطر
+Fully Paid,مدفوع بالكامل,fast_use
+Invoice Total,إجمالي الفاتورة
+Invoice submitted,تم اعتماد الفاتورة
+No matches,لا توجد نتائج
+No mode of payment has an account for this company.,لا توجد طريقة دفع مربوطة بحساب لهذه الشركة.
+No payment lines yet,لا توجد أسطر دفع بعد
+Off: the extra amount is kept as a credit on the customer's account.,عند الإلغاء: يُقبل المبلغ الزائد كله ويُسجَّل رصيدًا في حساب العميل.
+Off: the extra amount is kept as an advance with the supplier.,عند الإلغاء: يُسجَّل المبلغ الزائد كله دفعة مقدمة لدى المورد.
+On Account,على الحساب,fast_use
+Paid,المدفوع,fast_use
+Pay & Submit,دفع واعتماد
+Price list,قائمة الأسعار,fast_use
+Received,المستلم,fast_use
+Remaining,المتبقي,fast_use
+Remove,حذف,fast_use
+Return change to customer,إرجاع المتبقي للعميل
+Row not added,لم تتم إضافة السطر
+"Search item, code or barcode",ابحث بالصنف أو الكود أو الباركود
+Set the {0} first,حدد {0} أولًا
+Submit without payment: the full amount stays on the customer's account.,اعتماد بدون دفع: يبقى المبلغ كاملًا على حساب العميل.
+Submit without payment: the full amount stays owed to the supplier.,اعتماد بدون دفع: يبقى المبلغ كاملًا مستحقًا للمورد.
+Submitted,تم الاعتماد,fast_use
+Submitting and recording payments...,جارٍ اعتماد الفاتورة وتسجيل المدفوعات...
+Supplier returns the change,المورد يُرجع المتبقي
+Supplier,المورد,fast_use
+{0} is not paid and stays on the account. Submit anyway?,مبلغ {0} غير مدفوع وسيبقى على الحساب. هل تريد الاعتماد؟
+{0} payment(s) recorded,تم تسجيل {0} دفعة
+A payment amount cannot be negative.,لا يمكن أن يكون مبلغ الدفع سالبًا.
+"Add at least one payment line, or choose Credit.",أضف سطر دفع واحدًا على الأقل، أو اختر آجل.
+Choose a mode of payment for every payment line.,اختر طريقة دفع لكل سطر دفع.
+Item {0} not found,الصنف {0} غير موجود
+"Keeping the extra amount on the account needs the invoice, party and {0} in one currency. Turn on «Return change» instead.",تسجيل المبلغ الزائد على الحساب يتطلب أن تكون الفاتورة والطرف و{0} بعملة واحدة. فعّل «إرجاع المتبقي» بدلًا من ذلك.
+Mode of payment {0} is disabled or has no account for company {1}.,طريقة الدفع {0} معطلة أو غير مربوطة بحساب للشركة {1}.
+Nothing is owed on this invoice.,لا يوجد مبلغ مستحق على هذه الفاتورة.
+Only a draft invoice can be paid and submitted.,الدفع والاعتماد متاح للفواتير المسودة فقط.
+Pay & Submit is not available for return invoices.,الدفع والاعتماد غير متاح لفواتير المرتجع.
+Pay & Submit is only available for Sales and Purchase Invoices.,الدفع والاعتماد متاح لفواتير المبيعات والمشتريات فقط.
+Quick entry is only available for Sales and Purchase Invoices.,الإدخال السريع متاح لفواتير المبيعات والمشتريات فقط.
+The invoice total changed since the payment window was opened. Close it and try again.,تغيّر إجمالي الفاتورة بعد فتح نافذة الدفع. أغلقها وحاول مرة أخرى.
+This invoice is already marked as paid.,هذه الفاتورة مُعلَّمة كمدفوعة بالفعل.
+This invoice records its own POS payments.,هذه الفاتورة تسجّل مدفوعات نقاط البيع الخاصة بها.
+Check {0},راجع {0}
+Default Value,القيمة الافتراضية,fast_use
+Drag to reorder,اسحب لتغيير الترتيب
+Field,الحقل,fast_use
+Keep Default After Each Row,تثبيت القيمة بعد كل سطر,fast_use
+Move Down,تحريك لأسفل,fast_use
+Move Up,تحريك لأعلى,fast_use
+Show,إظهار,fast_use
+Quick Entry Settings,إعدادات الإدخال السريع
+Quick entry settings reset,تمت إعادة ضبط إعدادات الإدخال السريع
+Quick entry settings saved,تم حفظ إعدادات الإدخال السريع
+Reset to Default,استعادة الافتراضي
+Restore the default fields and order and clear every default value?,استعادة الحقول والترتيب الافتراضي ومسح كل القيم الافتراضية؟
+"Saved for your user on the server, for {0}. They follow you to any browser or device.",تُحفظ لمستخدمك على السيرفر لـ {0}، وتظهر لك من أي متصفح أو جهاز.
+Your quick entry settings could not be loaded. Reload the page.,تعذّر تحميل إعدادات الإدخال السريع. أعد تحميل الصفحة.
+{0} is hidden and has no value. Set its default or show it in Quick Entry Settings.,{0} مخفي وليس له قيمة. حدد له قيمة افتراضية أو أظهره من إعدادات الإدخال السريع.
+Login required.,يجب تسجيل الدخول.
+The default of {0} cannot be more than {1}.,القيمة الافتراضية لـ {0} لا يمكن أن تزيد عن {1}.
+The default of {0} cannot be negative.,القيمة الافتراضية لـ {0} لا يمكن أن تكون سالبة.
+The default of {0} is not valid.,القيمة الافتراضية لـ {0} غير صالحة.
+The default of {0} is too long.,القيمة الافتراضية لـ {0} طويلة جدًا.
+The default of {0} must be a number.,القيمة الافتراضية لـ {0} يجب أن تكون رقمًا.
+The default of {0} must be greater than zero.,القيمة الافتراضية لـ {0} يجب أن تكون أكبر من صفر.
+The quick entry settings are not valid.,إعدادات الإدخال السريع غير صالحة.
+You can only change your own quick entry settings.,يمكنك تعديل إعدادات الإدخال السريع الخاصة بك فقط.
+Your quick entry settings were changed in another window. Reload the page.,تم تغيير إعدادات الإدخال السريع من نافذة أخرى. أعد تحميل الصفحة.
+{0} appears more than once.,{0} مكرر أكثر من مرة.
+{0} is not a quick entry field.,{0} ليس من حقول الإدخال السريع.
+{0} is required: give it a default value before hiding it.,{0} إلزامي: حدد له قيمة افتراضية قبل إخفائه.
+{0}: {1} is not available here.,{0}: {1} غير متاح هنا.
