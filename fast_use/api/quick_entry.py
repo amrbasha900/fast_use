@@ -42,6 +42,7 @@ def get_item_info(doctype, item_code, price_list=None, party=None, posting_date=
 		default_uom = item.stock_uom
 
 	rates = {}
+	priced = {}  # uom -> the price list has a non-zero price for it (in any currency)
 	if price_list:
 		from erpnext.stock.get_item_details import get_price_list_rate_for
 
@@ -58,6 +59,7 @@ def get_item_info(doctype, item_code, price_list=None, party=None, posting_date=
 				"qty": 1,
 			}
 			rate = get_price_list_rate_for(args, item_code)
+			priced[u.uom] = bool(flt(rate))
 			# only shown when it is in the invoice's currency: no conversion is guessed here
 			if rate is not None and (not currency or currency == price_list_currency):
 				rates[u.uom] = flt(rate)
@@ -69,7 +71,47 @@ def get_item_info(doctype, item_code, price_list=None, party=None, posting_date=
 		"default_uom": default_uom,
 		"uoms": [{"uom": u.uom, "conversion_factor": flt(u.conversion_factor)} for u in uoms],
 		"rates": rates,
+		"priced": priced,
 	}
+
+
+@frappe.whitelist()
+def search_items_by_words(doctype, txt, filters=None, page_length=20):
+	"""Items whose name (or code) has words starting with each typed piece, in order.
+
+	«ب م ك» or «بط مص ك» finds «بطيخ مصري كبير». Used by the quick entry bar when the search text has more than one
+	piece; a single piece goes through the grid's own search (code, name, barcode...) unchanged.
+
+	The candidates come from ERPNext's own item search (its filters, disabled/variant/end-of-life rules and the
+	party-specific items of the customer or supplier) with the pieces joined by «%»; only items whose words really
+	start with the pieces are kept.
+	"""
+	from erpnext.controllers.queries import item_query
+
+	if doctype not in SUPPORTED:
+		frappe.throw(_("Quick entry is only available for Sales and Purchase Invoices."))
+	words = [w for w in (txt or "").replace("%", "").replace("_", "").lower().split() if w]
+	if not words:
+		return []
+	filters = frappe.parse_json(filters) if filters else {}
+	rows = item_query("Item", "% ".join(words), "name", 0, 500, filters or {}, as_dict=True)
+
+	found = []
+	for r in rows:
+		if _words_match(r.get("item_name"), words) or _words_match(r.get("name"), words):
+			found.append({"value": r.name, "description": r.get("item_name") or ""})
+			if len(found) >= (cint(page_length) or 20):
+				break
+	return found
+
+
+def _words_match(text, pieces):
+	"""Each piece starts a word of the text, in order (other words may sit between them)."""
+	i = 0
+	for word in (text or "").lower().split():
+		if i < len(pieces) and word.startswith(pieces[i]):
+			i += 1
+	return i == len(pieces)
 
 
 # ------------------------------------------------------------------ the user's quick entry settings

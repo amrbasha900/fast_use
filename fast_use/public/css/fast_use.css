@@ -23,6 +23,8 @@
 	background: var(--primary); color: #fff; }
 .fu-qe-bolt svg { width: 11px; height: 11px; }
 .fu-qe-keys { margin-inline-start: auto; font-weight: normal; color: var(--text-muted); font-size: var(--text-xs); }
+.fu-qe-sync { padding: 0 4px; font-weight: normal; color: var(--text-muted); font-size: var(--text-xs); text-decoration: none; }
+.fu-qe-sync:hover { color: var(--text-color); }
 .fu-qe-row { display: flex; gap: 8px; align-items: flex-start; }
 .fu-qe-fields { display: flex; gap: 8px; align-items: flex-start; flex: 1 1 auto; min-width: 0; }
 .fu-qe-buttons { display: flex; gap: 6px; }

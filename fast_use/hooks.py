@@ -26,8 +26,12 @@ required_apps = ["erpnext"]
 
 # include js, css files in header of desk.html
 # ?v= : bump with __version__ so browsers fetch the new files
-app_include_css = "/assets/fast_use/css/fast_use.css?v=0.2.0"
-app_include_js = "/assets/fast_use/js/report_brand_filter.js?v=0.2.0"
+app_include_css = "/assets/fast_use/css/fast_use.css?v=0.4.0"
+app_include_js = [
+	"/assets/fast_use/js/report_brand_filter.js?v=0.4.0",
+	"/assets/fast_use/js/item_price_quick_entry.js?v=0.4.0",
+	"/assets/fast_use/js/catalog.js?v=0.4.0",
+]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/fast_use/css/fast_use.css"
@@ -48,6 +52,8 @@ app_include_js = "/assets/fast_use/js/report_brand_filter.js?v=0.2.0"
 doctype_js = {
 	"Sales Invoice": "public/js/invoice.js",
 	"Purchase Invoice": "public/js/invoice.js",
+	"Item": "public/js/item.js",
+	"Item Price": "public/js/item_price.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}

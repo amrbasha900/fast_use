@@ -86,3 +86,22 @@ Your quick entry settings were changed in another window. Reload the page.,تم 
 {0} is not a quick entry field.,{0} ليس من حقول الإدخال السريع.
 {0} is required: give it a default value before hiding it.,{0} إلزامي: حدد له قيمة افتراضية قبل إخفائه.
 {0}: {1} is not available here.,{0}: {1} غير متاح هنا.
+Update Prices,تحديث الأسعار
+Item Rate,سعر الصنف
+Confirm Update,تأكيد
+Prices,الأسعار
+Nothing changed,لم يتغير شيء
+Saving prices...,جارٍ حفظ الأسعار...
+"Prices saved: {0} updated, {1} added",تم حفظ الأسعار: تعديل {0}، إضافة {1}
+{0}: the price cannot be negative.,{0}: لا يمكن أن يكون السعر سالبًا.
+Price List {0} not found,قائمة الأسعار {0} غير موجودة
+Delete Selected,حذف المحدد
+Tick the rows to delete first,حدد السطور المراد حذفها أولًا
+Delete these prices from {0}?,حذف هذه الأسعار من {0}؟
+{0} prices deleted,تم حذف {0} سعر
+No price: type the rate,لا يوجد سعر: اكتب السعر,fast_use
+Not accepted: this item has no price for this unit. Type the rate (0 is accepted).,غير مقبول: لا يوجد سعر لهذا الصنف بهذه الوحدة. اكتب السعر (يُقبل الصفر).,fast_use
+Sync now,مزامنة الآن,fast_use
+Local: {0} items · {1},محلي: {0} صنف · {1},fast_use
+Loading items...,جارٍ تحميل الأصناف...,fast_use
+Syncing...,جارٍ المزامنة...,fast_use

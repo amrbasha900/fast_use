@@ -7,6 +7,8 @@
 // Enter picks and moves to the next field, Enter on the last field adds the row, Ctrl+Enter adds at once.
 // A row is added the standard way (add_child, items_add, set_value), so ERPNext fetches the item details, price and
 // taxes exactly as typing in the grid would. A rate left automatic is not sent: ERPNext's own pricing applies.
+// Item search, the item's units and the rate preview come from the local catalog (catalog.js) when it can answer,
+// otherwise from the server.
 
 frappe.provide("fast_use.invoice");
 
@@ -55,13 +57,46 @@ frappe.provide("fast_use.invoice");
 	function grid_query(frm, fieldname, doctype, fallback_filters) {
 		const df = frm.fields_dict.items && frm.fields_dict.items.grid.get_field(fieldname);
 		const raw = df && df.get_query;
-		const q = (typeof raw === "function" ? raw(frm.doc, frm.doctype + " Item", null) : raw) || {};
+		let q = {};
+		if (typeof raw === "function") {
+			// Some queries read their row (Sales Invoice's warehouse: locals[cdt][cdn].item_code): give them a
+			// temporary one with the bar's item, removed right after.
+			const cdt = frm.doctype + " Item";
+			const cdn = "__fu_quick_entry_row";
+			const bar = frm.__fu_quick_entry;
+			const item_code = bar && bar.cells && bar.cells.item_code ? bar.cells.item_code.get_value() : null;
+			locals[cdt] = locals[cdt] || {};
+			locals[cdt][cdn] = { doctype: cdt, name: cdn, parent: frm.doc.name, parenttype: frm.doctype, parentfield: "items", item_code };
+			try {
+				q = raw(frm.doc, cdt, cdn) || {};
+			} catch (e) {
+				console.warn(`fast_use: the ${fieldname} query failed, searching without it`, e);
+			} finally {
+				delete locals[cdt][cdn];
+			}
+		} else if (raw) {
+			q = raw;
+		}
 		const args = { doctype, reference_doctype: frm.doctype + " Item" };
 		if (q.query) args.query = q.query;
 		if (q.filters) args.filters = q.filters;
 		else if (fallback_filters) args.filters = fallback_filters();
 		return args;
 	}
+
+	/** The invoice's pricing context, for the local catalog and quick_entry.get_item_info. */
+	function price_ctx(frm, qty) {
+		const selling = frm.doctype === "Sales Invoice";
+		return {
+			doctype: frm.doctype,
+			price_list: selling ? frm.doc.selling_price_list : frm.doc.buying_price_list,
+			party: selling ? frm.doc.customer : frm.doc.supplier,
+			posting_date: frm.doc.posting_date,
+			currency: frm.doc.currency,
+			qty: qty || 1,
+		};
+	}
+	const catalog = () => (fast_use.catalog && fast_use.catalog.status && fast_use.catalog.status().ready ? fast_use.catalog : null);
 
 	// The bar's fields, in their default order (the server allowlist: quick_entry.FIELDS).
 	function field_defs(frm) {
@@ -140,14 +175,29 @@ frappe.provide("fast_use.invoice");
 			clearTimeout(this.timer);
 			const txt = this.$input.val().trim();
 			if (!txt) return this.close();
-			this.timer = setTimeout(() => this.search(txt), SEARCH_DELAY);
+			const local = this.def.key === "item_code" && catalog();
+			this.timer = setTimeout(() => this.search(txt), local ? 0 : SEARCH_DELAY);
 		}
 
 		search(txt) {
 			const seq = ++this.seq;
 			const args = Object.assign({ txt, page_length: PAGE_LENGTH }, this.def.query());
-			this.searching = frappe
-				.xcall("frappe.desk.search.search_link", args)
+			// the local catalog first; nothing found there (or it cannot answer) → the server, in case it is behind
+			const local = this.def.key === "item_code" && catalog() ? catalog().search(txt, { filters: args.filters, limit: PAGE_LENGTH }) : null;
+			if (local && local.length) {
+				this.render(local);
+				return (this.searching = Promise.resolve());
+			}
+			// Item with several pieces («ب م ك», «بط مص ك»): word beginnings, in order (quick_entry.search_items_by_words).
+			const by_words = this.def.key === "item_code" && /\s/.test(txt);
+			this.searching = (by_words
+				? frappe.xcall(`${PREFS_API}.search_items_by_words`, {
+						doctype: this.bar.frm.doctype,
+						txt,
+						filters: args.filters || null,
+						page_length: PAGE_LENGTH,
+				  })
+				: frappe.xcall("frappe.desk.search.search_link", args))
 				.then((rows) => {
 					if (seq !== this.seq || this.$input.val().trim() !== txt) return; // an older answer
 					this.render(rows || []);
@@ -304,6 +354,7 @@ frappe.provide("fast_use.invoice");
 			this.touched = false;
 			this.$input.on("input", () => {
 				this.set_invalid(false);
+				if (def.key === "qty") bar.on_qty_change();
 				if (def.auto) {
 					this.touched = this.$input.val().trim() !== "";
 					this.$input.closest(".fu-qe-cell").toggleClass("is-auto", !this.touched);
@@ -358,6 +409,7 @@ frappe.provide("fast_use.invoice");
 						<span class="fu-qe-bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
 						<span>${esc(__("Quick Entry"))}</span>
 						<span class="fu-qe-keys">${esc(__("Enter: next field · Ctrl+Enter: add row"))}</span>
+						<button type="button" class="btn btn-xs btn-link fu-qe-sync" title="${esc(__("Sync now", null, "fast_use"))}"></button>
 					</div>
 					<div class="fu-qe-row"><div class="fu-qe-fields"></div>
 						<div class="fu-qe-cell fu-qe-add">
@@ -405,6 +457,7 @@ frappe.provide("fast_use.invoice");
 			});
 
 			this.$add = this.$wrapper.find(".fu-qe-add-btn").on("click", () => this.commit());
+			this.setup_catalog();
 			this.$wrapper.find(".fu-qe-settings").on("click", () => this.open_settings());
 			this.setup_sortable();
 		}
@@ -475,7 +528,30 @@ frappe.provide("fast_use.invoice");
 			return true;
 		}
 
+		/** The local catalog: start it (once per page) and show its state; click to sync now. */
+		setup_catalog() {
+			const $sync = this.$wrapper.find(".fu-qe-sync");
+			if (!fast_use.catalog || !fast_use.catalog.start) return $sync.remove();
+			const show = (st) => {
+				const when = st.synced_at ? moment(st.synced_at).format("HH:mm") : "—";
+				$sync.text(
+					st.ready
+						? __("Local: {0} items · {1}", [st.items, when], "fast_use")
+						: __("Loading items...", null, "fast_use")
+				);
+			};
+			this.on_catalog = show;
+			fast_use.catalog.on_change(show);
+			show(fast_use.catalog.status());
+			fast_use.catalog.start();
+			$sync.on("click", () => {
+				$sync.text(__("Syncing...", null, "fast_use"));
+				fast_use.catalog.sync().then(() => show(fast_use.catalog.status()));
+			});
+		}
+
 		destroy() {
+			if (this.on_catalog && fast_use.catalog) fast_use.catalog.off_change(this.on_catalog);
 			Object.values(this.cells).forEach((c) => clearTimeout(c.timer));
 			this.sortable && this.sortable.destroy();
 			this.$wrapper.remove();
@@ -520,17 +596,21 @@ frappe.provide("fast_use.invoice");
 			if (value) this.load_item(value);
 		}
 
+		bar_qty() {
+			const q = this.cells.qty ? this.cells.qty.get_value() : null;
+			return q && q > 0 ? q : 1;
+		}
+
 		async load_item(item_code) {
 			const frm = this.frm;
-			const selling = frm.doctype === "Sales Invoice";
-			const request = (this.info_request = frappe.xcall(`${PREFS_API}.get_item_info`, {
-				doctype: frm.doctype,
-				item_code,
-				price_list: selling ? frm.doc.selling_price_list : frm.doc.buying_price_list,
-				party: selling ? frm.doc.customer : frm.doc.supplier,
-				posting_date: frm.doc.posting_date,
-				currency: frm.doc.currency,
-			}));
+			const local = catalog() && catalog().item_info(item_code, price_ctx(frm, this.bar_qty()));
+			if (local) {
+				this.info_request = null;
+				this.set_info(local);
+				return;
+			}
+			const { qty, ...ctx } = price_ctx(frm);
+			const request = (this.info_request = frappe.xcall(`${PREFS_API}.get_item_info`, { ...ctx, item_code }));
 			let info;
 			try {
 				info = await request;
@@ -538,6 +618,10 @@ frappe.provide("fast_use.invoice");
 				return;
 			}
 			if (this.info_request !== request || this.cells.item_code.get_value() !== item_code) return; // a newer pick
+			this.set_info(info);
+		}
+
+		set_info(info) {
 			this.info = info;
 			const picker = this.cells.item_code;
 			if (!picker.$hint.text()) picker.$hint.text(info.item_name && info.item_name !== info.item_code ? info.item_name : "");
@@ -553,23 +637,51 @@ frappe.provide("fast_use.invoice");
 			this.show_auto_rate();
 		}
 
+		/** Local rates depend on the quantity (packing units): work them out again. */
+		refresh_local_rates() {
+			if (!this.info || !this.info.local || !catalog()) return;
+			const fresh = catalog().item_info(this.info.item_code, price_ctx(this.frm, this.bar_qty()));
+			if (fresh) Object.assign(this.info, { rates: fresh.rates, priced: fresh.priced });
+		}
+
+		on_qty_change() {
+			this.refresh_local_rates();
+			this.show_auto_rate();
+		}
+
 		show_auto_rate() {
 			const cell = this.cells && this.cells.rate;
 			if (!cell || cell.touched) return;
 			const r = this.info ? this.info.rates[this.cells.uom.get_value()] : undefined;
+			if (this.info && this.auto_rate_missing()) {
+				// no price (or zero) for this unit: empty, and the row is refused until a rate is typed (0 included)
+				cell.$input.attr("placeholder", "");
+				cell.$hint.text(__("No price: type the rate", null, "fast_use"));
+				return;
+			}
 			cell.$input.attr("placeholder", r === undefined ? __("Automatic", null, "fast_use") : format_currency(r, this.frm.doc.currency));
 			cell.$hint.text(r === undefined ? "" : __("Price list", null, "fast_use"));
+		}
+
+		/** The item is chosen and its price list has no non-zero price for the chosen unit. */
+		auto_rate_missing() {
+			if (!this.info || !this.cells.item_code.get_value()) return false;
+			return !(this.info.priced || {})[this.cells.uom.get_value()];
 		}
 
 		collect() {
 			const values = {};
 			let first_bad = null;
+			let rate_missing = false;
 			this.defs.forEach((def) => {
 				const cell = this.cells[def.key];
 				let value = cell.get_value();
 				let bad = false;
 				if (def.type === "number") {
-					if (def.auto && !cell.touched) value = null;
+					if (def.auto && !cell.touched) {
+						value = null;
+						if (this.auto_rate_missing()) bad = rate_missing = true;
+					}
 					if (value !== null && (Number.isNaN(value) || value < 0 || (def.positive && value <= 0) || (def.max !== undefined && value > def.max))) bad = true;
 				} else if (def.type === "link" && !value && cell.$input.val()) {
 					bad = true; // typed but not chosen
@@ -580,7 +692,10 @@ frappe.provide("fast_use.invoice");
 				values[def.key] = value;
 			});
 			if (first_bad) {
-				if (first_bad.hidden) {
+				if (first_bad.key === "rate" && rate_missing && !first_bad.hidden) {
+					this.cells.rate.focus();
+					frappe.show_alert({ message: __("Not accepted: this item has no price for this unit. Type the rate (0 is accepted).", null, "fast_use"), indicator: "red" });
+				} else if (first_bad.hidden) {
 					frappe.show_alert({ message: __("{0} is hidden and has no value. Set its default or show it in Quick Entry Settings.", [first_bad.label]), indicator: "orange" });
 				} else {
 					this.cells[first_bad.key].focus();
@@ -601,6 +716,8 @@ frappe.provide("fast_use.invoice");
 		async commit() {
 			const frm = this.frm;
 			if (frm.doc.docstatus !== 0 || this.busy) return;
+			if (this.info_request && !this.info) await this.info_request.catch(() => null); // its prices decide the rate check
+			this.refresh_local_rates();
 			const v = this.collect();
 			if (!v) return;
 			const party = frm.doctype === "Sales Invoice" ? "customer" : "supplier";
